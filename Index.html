@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teen Slang Translator (Parent Edition)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --accent: #0ea5e9;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #10b981;
+      --warn-bg: #ffedd5;
+      --warn-text: #9a3412;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: #312e81;
+      --accent: #38bdf8;
+      --border: #334155;
+      --warn-bg: #431407;
+      --warn-text: #fdba74;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 60px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #fff;
+      padding: 36px 20px 32px;
+      text-align: center;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      max-width: 620px;
+      margin: 0 auto 20px;
+      opacity: 0.92;
+      font-size: 1.05rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-white {
+      background: #fff;
+      color: #4f46e5;
+    }
+
+    .btn-white:hover {
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: -18px auto 0;
+      padding: 0 20px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-switch button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .center-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    .controls {
+      background: var(--surface);
+      padding: 18px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--text);
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .count-label {
+      margin-left: auto;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip.active, .chip:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    body:not(.dark) .chip.active,
+    body:not(.dark) .chip:hover {
+      color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .term {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    body.dark .term {
+      color: #a5b4fc;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    body.dark .badge {
+      color: #e0e7ff;
+    }
+
+    .pos {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: -6px;
+    }
+
+    .definition {
+      font-size: 0.96rem;
+    }
+
+    .box {
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    .box strong {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .tip {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .cringe-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .dot.filled-low { background: var(--ok); }
+    .dot.filled-med { background: var(--warn); }
+    .dot.filled-high { background: var(--danger); }
+
+    /* Reverse Translator */
+    .reverse-panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .reverse-panel h2 {
+      margin-bottom: 6px;
+    }
+
+    .reverse-panel p.sub {
+      color: var(--muted);
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .input-row .search-box {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 6px;
+    }
+
+    .result-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 20px;
+    }
+
+    .result-phrase {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 6px 0 10px;
+    }
+
+    body.dark .result-phrase {
+      color: #e0e7ff;
+    }
+
+    .warning-note {
+      font-size: 0.88rem;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      grid-column: 1 / -1;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      position: relative;
+      border: 1px solid var(--border);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      border: none;
+      background: none;
+      font-size: 1.5rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Teen Slang Translator</h1>
+    <p>A parent-friendly decoder for modern teenage slang, gaming lingo, and internet trends—complete with a Cringe Risk meter.</p>
+    <div class="header-actions">
+      <button class="btn btn-white" id="randomBtn">Random Word</button>
+      <button class="btn btn-outline" id="quickReverseBtn">Parent → Teen Mode</button>
+      <button class="btn btn-outline" id="themeToggle">Dark Mode</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="center-row">
+      <div class="mode-switch">
+        <button id="tabDict" class="active">Dictionary</button>
+        <button id="tabReverse">Parent → Teen</button>
+      </div>
+    </div>
+
+    <!-- Dictionary Section -->
+    <section id="dictView">
+      <div class="controls">
+        <input type="text" id="searchInput" class="search-box" placeholder="Search a slang word, meaning, or example..." />
+        <div class="filters" id="filterBar">
+          <button class="chip active" data-cat="All">All</button>
+          <button class="chip" data-cat="General">General</button>
+          <button class="chip" data-cat="Gaming/Internet">Gaming/Internet</button>
+          <button class="chip" data-cat="Compliments/Hype">Compliments/Hype</button>
+          <button class="chip" data-cat="School/Everyday">School/Everyday</button>
+          <span class="count-label" id="termCount"></span>
+        </div>
+      </div>
+
+      <div class="grid" id="cardsGrid"></div>
+    </section>
+
+    <!-- Reverse Translator Section -->
+    <section id="reverseView" class="hidden">
+      <div class="reverse-panel">
+        <h2>Parent → Teen Sentence Translator</h2>
+        <p class="sub">Type any parent sentence (and press Enter) or tap a preset below to translate it into teen slang—plus get a Cringe Risk warning.</p>
+        <div class="input-row">
+          <input type="text" id="reverseInput" class="search-box" placeholder="e.g., Seriously, clean your room and focus on your homework..." />
+          <button class="btn btn-primary" id="translateBtn">Translate</button>
+        </div>
+        <div class="preset-row" id="presetButtons"></div>
+
+        <div id="reverseResult" class="result-box hidden">
+          <div style="font-size:0.8rem; text-transform:uppercase; font-weight:700; color:var(--muted);">Teen Translation</div>
+          <div class="result-phrase" id="resPhrase"></div>
+          <div class="warning-note" id="resWarning"></div>
+          <button class="btn btn-primary" id="copyBtn" style="padding:8px 16px; font-size:0.85rem;">Copy Phrase</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Random Word Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <button class="modal-close" id="closeModal" aria-label="Close">&times;</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const slangData = [
+      { term: "No cap", pos: "phrase", category: "General", def: "No lie; I'm being completely serious.", example: "That pizza was amazing, no cap.", parent: "Honestly / seriously.", tip: "Saying 'cap' by itself means you think someone is exaggerating or fibbing.", cringe: 3 },
+      { term: "Cooked", pos: "adjective", category: "School/Everyday", def: "In big trouble, exhausted, or completely out of luck.", example: "I didn't study for the math test, I'm cooked.", parent: "I'm doomed / totally toast.", tip: "Opposite of 'let him cook,' which means let someone do their thing.", cringe: 2 },
+      { term: "Let him cook", pos: "phrase", category: "Compliments/Hype", def: "Give someone space to finish what they're doing because it's working well.", example: "Wait, his idea for the project is actually good—let him cook.", parent: "Hold on, let him finish; he's onto something.", tip: "Safe to use jokingly in the kitchen for maximum dad-joke points.", cringe: 4 },
+      { term: "Glazing", pos: "verb", category: "General", def: "Over-praising or flattering someone way too much.", example: "Bro is glazing the teacher so hard right now.", parent: "Brown-nosing / over-complimenting.", tip: "Often used in sports or gaming debates when someone praises their favorite player.", cringe: 3 },
+      { term: "Locked in", pos: "adjective", category: "School/Everyday", def: "Completely focused and determined.", example: "Phone's away, I'm locked in for this essay.", parent: "In the zone / focused.", tip: "One of the easier ones for parents to adopt without sounding awkward.", cringe: 1 },
+      { term: "Aura", pos: "noun", category: "Compliments/Hype", def: "Someone's cool factor, confidence, or overall vibe.", example: "He tripped in the hallway and lost 1,000 aura.", parent: "Cool points / charisma.", tip: "Teens often joke about gaining or losing 'aura points' over small moments.", cringe: 4 },
+      { term: "Motion", pos: "noun", category: "Compliments/Hype", def: "Having momentum, success, plans, or things going well in life.", example: "He got a varsity spot and a summer job—he's got motion.", parent: "He's really got things going for him.", tip: "Usually meant as a genuine compliment.", cringe: 3 },
+      { term: "Clutch", pos: "adjective", category: "Gaming/Internet", def: "Coming through at the last second when it really matters.", example: "Thanks for grabbing my cleats, that was so clutch.", parent: "A lifesaver / right on time.", tip: "Borrowed from sports and video games.", cringe: 1 },
+      { term: "Bet", pos: "interjection", category: "General", def: "Okay, sounds good, deal, or I agree.", example: "Be downstairs in five minutes. — Bet.", parent: "Got it / sounds like a plan.", tip: "Keep it short and casual if you try it.", cringe: 2 },
+      { term: "Lowkey", pos: "adverb", category: "General", def: "Secretly, quietly, or a little bit.", example: "I'm lowkey excited for the family trip.", parent: "Kinda / quietly.", tip: "Opposite is 'highkey,' meaning openly or very much.", cringe: 1 },
+      { term: "Highkey", pos: "adverb", category: "General", def: "Openly, very clearly, or a lot.", example: "I'm highkey starving right now.", parent: "Very / definitely.", tip: "Used for emphasis on something obvious.", cringe: 2 },
+      { term: "Mid", pos: "adjective", category: "General", def: "Average, mediocre, or not as good as the hype.", example: "The sequel was pretty mid.", parent: "Meh / just okay.", tip: "Doesn't mean terrible—just unimpressive.", cringe: 2 },
+      { term: "NPC", pos: "noun", category: "Gaming/Internet", def: "Non-Player Character; someone acting robotic or just following the crowd.", example: "We stood in line like a bunch of NPCs.", parent: "Acting like a background extra / on autopilot.", tip: "Usually lighthearted joking, not always an insult.", cringe: 3 },
+      { term: "GG", pos: "interjection", category: "Gaming/Internet", def: "Good game; also used jokingly to mean 'that's over.'", example: "We forgot the umbrellas and it's pouring. GG.", parent: "Good game / oh well, that's that.", tip: "Classic gaming sportsmanship term.", cringe: 2 },
+      { term: "W / L", pos: "noun", category: "Gaming/Internet", def: "Win (good thing) or Loss (bad thing).", example: "Snow day tomorrow? Huge W.", parent: "Big win / tough break.", tip: "Pronounced simply as the letters 'double-u' or 'el'.", cringe: 2 },
+      { term: "Rizz", pos: "noun", category: "Compliments/Hype", def: "Charisma, charm, or ability to talk smoothly.", example: "He actually got a laugh from the whole table—good rizz.", parent: "Charm / smooth talking.", tip: "Shortened form of the word 'charisma.'", cringe: 5 },
+      { term: "Bussin'", pos: "adjective", category: "General", def: "Extremely delicious (usually about food).", example: "Dad, these burgers are bussin'.", parent: "Really, really good.", tip: "Saying it slowly while nodding guarantees eye-rolls.", cringe: 5 },
+      { term: "Ate (no crumbs)", pos: "phrase", category: "Compliments/Hype", def: "Did an amazing job or pulled something off flawlessly.", example: "Your sister ate on that guitar solo.", parent: "Nailed it / crushed it.", tip: "Also used with 'left no crumbs.'", cringe: 4 },
+      { term: "Vibe check", pos: "noun", category: "General", def: "A quick read on someone's mood or the energy in a room.", example: "Quick vibe check: are we still good for movie night?", parent: "Mood check / how's everyone feeling?", tip: "Useful for checking in casually.", cringe: 2 },
+      { term: "Sus", pos: "adjective", category: "Gaming/Internet", def: "Suspicious, sketchy, or hard to believe.", example: "Who ate the last cookie? That's kinda sus.", parent: "Fishy / suspicious.", tip: "Popularized by the game Among Us.", cringe: 3 },
+      { term: "Ghost", pos: "verb", category: "School/Everyday", def: "To suddenly stop replying to texts or disappear without warning.", example: "I texted him about homework and he ghosted me.", parent: "Ignored / stopped responding.", tip: "Can be accidental when teens just forget to hit send.", cringe: 1 },
+      { term: "Touch grass", pos: "phrase", category: "Gaming/Internet", def: "A playful way to tell someone to log off and go outside.", example: "You've been on that game for four hours, go touch grass.", parent: "Go get some fresh air.", tip: "A polite parent alternative to 'turn off the screen.'", cringe: 3 },
+      { term: "Rent free", pos: "phrase", category: "General", def: "Stuck in someone's head constantly.", example: "That commercial jingle is living in my head rent free.", parent: "Can't get it out of my head.", tip: "Great for songs, funny moments, or sports plays.", cringe: 2 },
+      { term: "Valid", pos: "adjective", category: "Compliments/Hype", def: "Good, respectable, understandable, or approved.", example: "Top five movie list? Yeah, that's valid.", parent: "Fair point / totally solid.", tip: "Very natural for parents to say.", cringe: 1 },
+      { term: "Tweaking", pos: "verb", category: "General", def: "Overreacting, acting silly, or making a weird mistake.", example: "If you think pineapple doesn't belong on pizza, you're tweaking.", parent: "Being dramatic / losing it.", tip: "Usually lighthearted teasing between friends.", cringe: 3 },
+      { term: "Crash out", pos: "verb", category: "School/Everyday", def: "To suddenly lose your temper or get overly frustrated.", example: "If this Wi-Fi drops one more time I'm gonna crash out.", parent: "Lose my cool / snap.", tip: "Usually exaggerated for comedic effect.", cringe: 3 },
+      { { term: "Main character", pos: "noun", category: "Compliments/Hype", def: "Someone acting like the star of a movie—confident and dramatic.", example: "Listening to music in the rain felt like a main character moment.", parent: "Feeling like the star of the show.", tip: "Can be a compliment or gentle teasing.", cringe: 2 },
+      { term: "Flex", pos: "verb/noun", category: "General", def: "To show off or brag about something.", example: "Nice new sneakers—weird flex, but okay.", parent: "Show off / brag.", tip: "Pretty mainstream now; low cringe risk.", cringe: 1 },
+      { term: "Cap", pos: "noun/verb", category: "General", def: "A lie, exaggeration, or nonsense.", example: "You finished all your chores in five minutes? That's cap.", parent: "That's a stretch / I don't buy it.", tip: "Pairs with 'no cap.'", cringe: 3 },
+      { term: "Hits different", pos: "phrase", category: "General", def: "Feels way better or more special in a certain moment.", example: "Cold water at 2 a.m. just hits different.", parent: "Tastes/feels extra special.", tip: "Easy and funny for parents to use accurately.", cringe: 2 },
+      { term: "AFK", pos: "acronym", category: "Gaming/Internet", def: "Away From Keyboard; stepping away for a minute.", example: "Hold on, going AFK to grab a snack.", parent: "Be right back.", tip: "A classic internet abbreviation that never really left.", cringe: 1 },
+      { term: "Lagging", pos: "verb", category: "Gaming/Internet", def: "Running slow, forgetting something, or zoning out.", example: "Sorry, I didn't hear you—my brain is lagging today.", parent: "Spacing out / running slow.", tip: "From slow internet connections in games.", cringe: 1 },
+      { term: "GOAT", pos: "noun", category: "Compliments/Hype", def: "Greatest Of All Time.", example: "Grandma's cookies are honestly the GOAT.", parent: "The absolute best.", tip: "Always lands well as a compliment.", cringe: 2 },
+      { term: "Fire", pos: "adjective", category: "Compliments/Hype", def: "Amazing, awesome, or really good (music, food, outfits).", example: "That new album is straight fire.", parent: "Awesome / fantastic.", tip: "Often written with just the flame emoji.", cringe: 2 },
+      { term: "Cook", pos: "verb", category: "Compliments/Hype", def: "To perform really well or create something impressive.", example: "He totally cooked on that presentation.", parent: "Did a great job.", tip: "Don't confuse with 'cooked,' which means doomed!", cringe: 3 },
+      { term: "Unc", pos: "noun", category: "General", def: "Playful nickname for anyone noticeably older (even someone in their 20s).", example: "Careful standing up too fast, unc.", parent: "Old-timer / uncle.", tip: "Usually harmless teasing toward older siblings or dads.", cringe: 4 },
+      { term: "Bruh", pos: "interjection", category: "General", def: "Used to show disbelief, mild frustration, or surprise.", example: "Bruh, you forgot the charger again?", parent: "Seriously? / come on.", tip: "Tone changes everything—can be funny or annoyed.", cringe: 3 },
+      { term: "Standing on business", pos: "phrase", category: "School/Everyday", def: "Taking care of responsibilities and following through.", example: "He turned in every late assignment—standing on business.", parent: "Taking care of business / being responsible.", tip: "Great to celebrate finished chores or homework.", cringe: 3 },
+      { term: "Bag", pos: "noun", category: "School/Everyday", def: "Money, a paycheck, or a big goal/opportunity.", example: "Picked up an extra shift at the lifeguarding job—secured the bag.", parent: "Earned some money / got the reward.", tip: "Usually refers to working hard for a goal.", cringe: 3 },
+      { term: "Drip", pos: "noun", category: "Compliments/Hype", def: "Stylish clothes, shoes, or accessories.", example: "Nice jacket, you got drip today.", parent: "Great outfit / good style.", tip: "Say it with a straight face if you want extra laughs.", cringe: 4 },
+      { term: "Fit", pos: "noun", category: "School/Everyday", def: "Short for outfit.", example: "Hold on, I need to pick a fit for school photos.", parent: "Outfit.", tip: "Very common and easy for parents to say.", cringe: 1 },
+      { term: "Bloop / Folded", pos: "verb", category: "Gaming/Internet", def: "Saying someone 'folded' means they gave up or caved under pressure.", example: "We were going to stay up late, but my brother folded at 9:30.", parent: "Backed out / fell asleep early.", tip: "Also used jokingly when someone loses a close match.", cringe: 2 },
+      { term: "Selling", pos: "verb", category: "Gaming/Internet", def: "Messing up an easy win or letting the team down.", example: "Bro missed an open layup, he's selling.", parent: "Choking / blowing the lead.", tip: "Almost always used playfully during games or sports.", cringe: 3 },
+      { term: "Peak", pos: "adjective", category: "Compliments/Hype", def: "The absolute highest level of quality.", example: "Saturday morning pancakes are peak.", parent: "As good as it gets.", tip: "Simple, accurate, and low cringe risk.", cringe: 1 },
+      { term: "Ratio", pos: "noun/verb", category: "Gaming/Internet", def: "When a reply online gets way more likes than the original post.", example: "His hot take got ratioed in five minutes.", parent: "More people disagreed than agreed.", tip: "Mostly used in comment sections and group chats.", cringe: 3 },
+      { term: "POV", pos: "acronym", category: "Gaming/Internet", def: "Point Of View; used to set up a relatable joke or scenario.", example: "POV: You finally find a clean hoodie before the bus arrives.", parent: "Imagine this / from your perspective.", tip: "A huge staple of short-form video captions.", cringe: 2 },
+      { term: "Side eye", pos: "noun", category: "General", def: "A skeptical or judging glance when someone says something wild.", example: "He said he'd clean his room tomorrow and Mom gave the biggest side eye.", parent: "A skeptical look.", tip: "Easy to understand and use at the dinner table.", cringe: 2 },
+      { term: "No worries / Say less", pos: "phrase", category: "General", def: "'Say less' means 'I completely understand, no need to explain further.'", example: "Want tacos for dinner? — Say less.", parent: "You had me at tacos / no need to ask twice.", tip: "Short, friendly, and works almost anywhere.", cringe: 2 }
+    ];
+
+    const reversePresets = [
+      { parent: "That is really cool", teen: "That's valid — huge W.", warning: "Low cringe risk — saying 'huge W' usually gets a smile." },
+      { parent: "Stop lying to me", teen: "Quit the cap, no cap.", warning: "Medium cringe risk — best used playfully, not during an actual lecture." },
+      { parent: "Dinner is ready", teen: "Yo, dinner's bussin' — lock in at the table.", warning: "High cringe risk — prepare for dramatic sighs and laughter." },
+      { parent: "Go outside for a bit", teen: "Time to go touch grass.", warning: "Medium cringe risk — surprisingly effective for getting them off a screen." },
+      { parent: "You did a great job", teen: "You cooked / straight fire.", warning: "Low-medium cringe risk — sounds pretty natural in context." },
+      { parent: "Focus on your homework", teen: "Lock in on the homework and stand on business.", warning: "Low-medium cringe risk — actually makes sense in context." }
+    ];
+
+    // Word/phrase replacement rules for custom parent sentences
+    const phraseRules = [
+      { pattern: /\b(honestly|seriously|for real|truly|i promise)\b/gi, replace: "no cap", level: 3 },
+      { pattern: /\b(lying|a lie|exaggerating|not true)\b/gi, replace: "capping", level: 3 },
+      { pattern: /\b(focus|concentrate|pay attention)\b/gi, replace: "lock in", level: 1 },
+      { pattern: /\b(awesome|amazing|fantastic|wonderful|really good|delicious|tasty)\b/gi, replace: "bussin'", level: 4 },
+      { pattern: /\b(cool|great|solid|respectable|good)\b/gi, replace: "valid", level: 1 },
+      { pattern: /\b(best|greatest)\b/gi, replace: "GOAT", level: 2 },
+      { pattern: /\b(go outside|fresh air)\b/gi, replace: "touch grass", level: 3 },
+      { pattern: /\b(bragging|showing off|boasting)\b/gi, replace: "flexing", level: 1 },
+      { pattern: /\b(suspicious|sketchy|fishy)\b/gi, replace: "sus", level: 3 },
+      { pattern: /\b(average|just okay|mediocre|boring)\b/gi, replace: "mid", level: 2 },
+      { pattern: /\b(tired|exhausted|in trouble|doomed)\b/gi, replace: "cooked", level: 2 },
+      { pattern: /\b(okay|sounds good|alright|sure|deal)\b/gi, replace: "bet", level: 2 },
+      { pattern: /\b(ignored|stopped replying|didn't text back)\b/gi, replace: "ghosted", level: 1 },
+      { pattern: /\b(secretly|quietly|kind of|kinda|a little)\b/gi, replace: "lowkey", level: 1 },
+      { pattern: /\b(outfit|clothes)\b/gi, replace: "fit", level: 1 },
+      { pattern: /\b(style|stylish)\b/gi, replace: "drip", level: 4 },
+      { pattern: /\b(charm|charisma)\b/gi, replace: "rizz", level: 5 },
+      { pattern: /\b(take care of|handle|finish)\b/gi, replace: "stand on business with", level: 3 },
+      { pattern: /\b(did a great job|nailed it|succeeded)\b/gi, replace: "cooked", level: 3 },
+      { pattern: /\b(understand|got it|no problem)\b/gi, replace: "say less", level: 2 },
+      { pattern: /\b(win|victory|success)\b/gi, replace: "W", level: 2 },
+      { pattern: /\b(loss|mistake|fail)\b/gi, replace: "L", level: 2 },
+      { pattern: /\b(dad|older guy|uncle)\b/gi, replace: "unc", level: 4 },
+      { pattern: /\b(money|paycheck|cash)\b/gi, replace: "bag", level: 3 },
+      { pattern: /\b(come on|really\?)\b/gi, replace: "bruh,", level: 3 },
+      { pattern: /\b(spaced out|zoned out|slow)\b/gi, replace: "lagging", level: 1 }
+    ];
+
+    const cardsGrid = document.getElementById("cardsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const filterBar = document.getElementById("filterBar");
+    const termCount = document.getElementById("termCount");
+    let activeCategory = "All";
+
+    function renderDots(level) {
+      const cls = level <= 2 ? "filled-low" : level === 3 ? "filled-med" : "filled-high";
+      return Array.from({ length: 5 }, (_, i) =>
+        `<span class="dot ${i < level ? cls : ""}"></span>`
+      ).join("");
+    }
+
+    function createCardHTML(item) {
+      return `
+        <article class="card">
+          <div class="card-top">
+            <div class="term">${item.term}</div>
+            <span class="badge">${item.category}</span>
+          </div>
+          <div class="pos">${item.pos}</div>
+          <p class="definition">${item.def}</p>
+          <div class="box">
+            <strong>Example</strong>
+            "${item.example}"
+          </div>
+          <div class="box" style="border-left-color: var(--primary);">
+            <strong>Parent Translation</strong>
+            ${item.parent}
+          </div>
+          <p class="tip"><strong>Tip:</strong> ${item.tip}</p>
+          <div class="cringe-row">
+            <span>Cringe Risk (${item.cringe}/5)</span>
+            <div class="dots">${renderDots(item.cringe)}</div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCards() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = slangData.filter(item => {
+        const matchCat = activeCategory === "All" || item.category === activeCategory;
+        const matchQuery = !q ||
+          item.term.toLowerCase().includes(q) ||
+          item.def.toLowerCase().includes(q) ||
+          item.parent.toLowerCase().includes(q) ||
+          item.example.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      termCount.textContent = `${filtered.length} term${filtered.length === 1 ? "" : "s"}`;
+
+      if (!filtered.length) {
+        cardsGrid.innerHTML = `<div class="empty-state">No slang terms matched "<strong>${q}</strong>". Try another word or switch categories.</div>`;
+        return;
+      }
+
+      cardsGrid.innerHTML = filtered.map(createCardHTML).join("");
+    }
+
+    searchInput.addEventListener("input", renderCards);
+
+    filterBar.addEventListener("click", (e) => {
+      if (!e.target.classList.contains("chip")) return;
+      document.querySelectorAll("#filterBar .chip").forEach(c => c.classList.remove("active"));
+      e.target.classList.add("active");
+      activeCategory = e.target.dataset.cat;
+      renderCards();
+    });
+
+    // Dark / Light Mode Toggle
+    const themeToggle = document.getElementById("themeToggle");
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark", isDark);
+      themeToggle.textContent = isDark ? "Light Mode" : "Dark Mode";
+      localStorage.setItem("slangTheme", isDark ? "dark" : "light");
+    }
+
+    const savedTheme = localStorage.getItem("slangTheme");
+    applyTheme(savedTheme === "dark");
+
+    themeToggle.addEventListener("click", () => {
+      applyTheme(!document.body.classList.contains("dark"));
+    });
+
+    // Mode Switching
+    const tabDict = document.getElementById("tabDict");
+    const tabReverse = document.getElementById("tabReverse");
+    const dictView = document.getElementById("dictView");
+    const reverseView = document.getElementById("reverseView");
+
+    function setMode(mode) {
+      const isDict = mode === "dict";
+      tabDict.classList.toggle("active", isDict);
+      tabReverse.classList.toggle("active", !isDict);
+      dictView.classList.toggle("hidden", !isDict);
+      reverseView.classList.toggle("hidden", isDict);
+    }
+
+    tabDict.addEventListener("click", () => setMode("dict"));
+    tabReverse.addEventListener("click", () => setMode("reverse"));
+    document.getElementById("quickReverseBtn").addEventListener("click", () => setMode("reverse"));
+
+    // Smart Reverse Translator
+    const presetButtons = document.getElementById("presetButtons");
+    const reverseInput = document.getElementById("reverseInput");
+    const reverseResult = document.getElementById("reverseResult");
+    const resPhrase = document.getElementById("resPhrase");
+    const resWarning = document.getElementById("resWarning");
+    const copyBtn = document.getElementById("copyBtn");
+
+    reversePresets.forEach(item => {
+      const btn = document.createElement("button");
+      btn.className = "chip";
+      btn.textContent = item.parent;
+      btn.addEventListener("click", () => {
+        reverseInput.value = item.parent;
+        showTranslation(item.teen, item.warning);
+      });
+      presetButtons.appendChild(btn);
+    });
+
+    function showTranslation(phrase, warning) {
+      resPhrase.textContent = phrase;
+      resWarning.textContent = "Cringe Warning: " + warning;
+      reverseResult.classList.remove("hidden");
+      copyBtn.textContent = "Copy Phrase";
+    }
+
+    function translateParentSentence() {
+      const raw = reverseInput.value.trim();
+      if (!raw) return;
+
+      const lower = raw.toLowerCase();
+      const exactPreset = reversePresets.find(p => p.parent.toLowerCase() === lower);
+      if (exactPreset) {
+        showTranslation(exactPreset.teen, exactPreset.warning);
+        return;
+      }
+
+      let output = raw;
+      let swaps = 0;
+      let maxCringe = 1;
+
+      phraseRules.forEach(rule => {
+        if (rule.pattern.test(output)) {
+          output = output.replace(rule.pattern, rule.replace);
+          swaps++;
+          if (rule.level > maxCringe) maxCringe = rule.level;
+        }
+      });
+
+      if (swaps === 0) {
+        output = `No cap, ${raw.replace(/[.!?]+$/, "")} — bet.`;
+        showTranslation(
+          output,
+          "No exact keywords matched, so a classic teen wrapper ('no cap' + 'bet') was added. Medium cringe risk."
+        );
+      } else {
+        const clean = output.charAt(0).toUpperCase() + output.slice(1);
+        const finalPhrase = /[.!?]$/.test(clean) ? clean : clean + ".";
+        const riskText = maxCringe <= 2
+          ? "Low cringe risk — pretty safe to say out loud."
+          : maxCringe === 3
+          ? "Medium cringe risk — expect a smirk or an eyebrow raise."
+          : "High cringe risk — say this seriously for maximum eye-rolls.";
+        showTranslation(finalPhrase, `${riskText} (${swaps} slang swap${swaps === 1 ? "" : "s"} made.)`);
+      }
+    }
+
+    document.getElementById("translateBtn").addEventListener("click", translateParentSentence);
+    reverseInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") translateParentSentence();
+    });
+
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(resPhrase.textContent).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => copyBtn.textContent = "Copy Phrase", 1500);
+      });
+    });
+
+    // Random Word Modal
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalContent = document.getElementById("modalContent");
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      const pick = slangData[Math.floor(Math.random() * slangData.length)];
+      modalContent.innerHTML = createCardHTML(pick);
+      modalBackdrop.classList.remove("hidden");
+    });
+
+    document.getElementById("closeModal").addEventListener("click", () => modalBackdrop.classList.add("hidden"));
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) modalBackdrop.classList.add("hidden");
+    });
+
+    // Initial render
+    renderCards();
+  </script>
+</body>
+</html>
